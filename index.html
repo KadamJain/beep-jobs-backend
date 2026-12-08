@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beep — Fresher Job Feed</title>
+  <link rel="icon" type="image/png" href="./assets/beep-logo.png" />
+
+  <!-- Bootstrap 5 CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!-- Google Fonts: Roboto & Material Symbols Rounded -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --beep-navy: #0b2239;
+      --beep-yellow: #ffd43b;
+      --beep-amber: #f5a623;
+      --beep-yellow-soft: #fff4cc;
+      --md-surface: #ffffff;
+      --md-bg: #fffdf7;
+      --md-text: #0b2239;
+      --md-muted: #52606d;
+      --md-border: #efe6c8;
+    }
+
+    body {
+      font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--md-bg);
+      color: var(--md-text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .material-symbols-rounded {
+      font-size: 18px;
+      vertical-align: text-bottom;
+      line-height: 1;
+    }
+
+    /* Beep Top App Bar */
+    .app-bar {
+      background: var(--md-surface);
+      border-bottom: 3px solid var(--beep-amber);
+      box-shadow: 0 2px 8px rgba(11, 34, 57, 0.06);
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .count-pill {
+      background-color: var(--beep-yellow);
+      color: var(--beep-navy);
+      border: 1.5px solid var(--beep-amber);
+      font-weight: 700;
+    }
+
+    /* Material Filter Card */
+    .filter-surface {
+      background: var(--md-surface);
+      border: 1px solid var(--md-border);
+      border-radius: 16px;
+      box-shadow: 0 3px 10px rgba(11, 34, 57, 0.05);
+    }
+
+    .form-control,
+    .form-select {
+      border-radius: 12px;
+      border-color: var(--md-border);
+      padding-top: 0.6rem;
+      padding-bottom: 0.6rem;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      border-color: var(--beep-amber);
+      box-shadow: 0 0 0 0.2rem rgba(245, 166, 35, 0.22);
+    }
+
+    .input-group-text {
+      border-radius: 12px 0 0 12px;
+      background: #fff;
+      border-color: var(--md-border);
+      color: var(--md-muted);
+    }
+
+    .input-group .form-control {
+      border-left: 0;
+      border-radius: 0 12px 12px 0;
+    }
+
+    /* Material Job Card */
+    .job-card {
+      background: var(--md-surface);
+      border: 1px solid var(--md-border);
+      border-radius: 16px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .job-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--beep-amber);
+      box-shadow: 0 8px 20px rgba(245, 166, 35, 0.16);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: #f4f6f8;
+      color: var(--md-text);
+    }
+
+    .chip-primary {
+      background: var(--beep-yellow-soft);
+      color: var(--beep-navy);
+      border: 1px solid #f7df8d;
+    }
+
+    .btn-material {
+      border-radius: 999px;
+      font-weight: 500;
+      padding: 0.45rem 1rem;
+    }
+
+    .btn-beep {
+      background-color: var(--beep-navy);
+      border-color: var(--beep-navy);
+      color: #ffffff;
+    }
+
+    .btn-beep:hover {
+      background-color: #143659;
+      border-color: #143659;
+      color: var(--beep-yellow);
+    }
+
+    /* Beep Pagination */
+    .pagination .page-link {
+      color: var(--beep-navy);
+      border-color: var(--md-border);
+      border-radius: 10px;
+      margin: 0 2px;
+      font-weight: 500;
+    }
+
+    .pagination .page-link:hover {
+      background-color: var(--beep-yellow-soft);
+      border-color: var(--beep-amber);
+      color: var(--beep-navy);
+    }
+
+    .pagination .page-item.active .page-link {
+      background-color: var(--beep-navy);
+      border-color: var(--beep-navy);
+      color: var(--beep-yellow);
+    }
+
+    .pagination .page-item.disabled .page-link {
+      color: #9aa5b1;
+      background-color: #faf8f0;
+      border-color: var(--md-border);
+    }
+  </style>
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="app-bar sticky-top py-2 py-md-3">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-2 gap-md-3">
+        <img src="./assets/beep-logo.png" alt="Beep logo" class="brand-logo" />
+        <div>
+          <h1 class="h5 mb-0 fw-bold">Beep Job Feed</h1>
+          <small class="text-secondary">Fresher &amp; 0–1 yr roles, newest first</small>
+        </div>
+      </div>
+      <span id="countBadge" class="badge rounded-pill count-pill px-3 py-2">
+        Loading...
+      </span>
+    </div>
+  </header>
+
+  <main class="container py-4">
+    <!-- Search & City Filter -->
+    <section class="filter-surface p-3 p-md-4 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-6">
+          <label for="searchInput" class="form-label small fw-medium text-secondary mb-1">
+            Search role or company
+          </label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <span class="material-symbols-rounded">search</span>
+            </span>
+            <input
+              id="searchInput"
+              type="search"
+              class="form-control"
+              placeholder="e.g. Data Analyst, Backend, Quanta..."
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-8 col-md-4">
+          <label for="cityFilter" class="form-label small fw-medium text-secondary mb-1">
+            City
+          </label>
+          <select id="cityFilter" class="form-select">
+            <option value="">All Cities</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-4 col-md-2 d-grid">
+          <button id="resetBtn" type="button" class="btn btn-outline-secondary btn-material">
+            <span class="material-symbols-rounded me-1">restart_alt</span>Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status / Empty State -->
+    <div id="statusBox" class="text-center py-5 d-none"></div>
+
+    <!-- Job Cards Grid -->
+    <section id="jobsGrid" class="row g-3"></section>
+
+    <!-- Pagination -->
+    <div id="paginationBar" class="d-none flex-column flex-sm-row align-items-center justify-content-between gap-2 mt-4 pt-3 border-top">
+      <small id="pageInfo" class="text-secondary"></small>
+      <nav aria-label="Job results pagination">
+        <ul id="paginationList" class="pagination pagination-sm mb-0 flex-wrap justify-content-center"></ul>
+      </nav>
+    </div>
+
+    <!-- Job Alert Prompt -->
+    <div class="text-center mt-4 pt-2">
+      <button
+        type="button"
+        class="btn btn-link text-decoration-none fw-medium"
+        style="color: var(--beep-navy);"
+        data-bs-toggle="modal"
+        data-bs-target="#notifyModal"
+      >
+        <span class="material-symbols-rounded me-1">notifications_active</span>
+        Not found what you're looking for? <span class="text-decoration-underline">Tell us &amp; get notified</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Job Alert Modal -->
+  <div class="modal fade" id="notifyModal" tabindex="-1" aria-labelledby="notifyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 16px; border: 2px solid var(--beep-amber);">
+        <div class="modal-header border-0 pb-0">
+          <div class="d-flex align-items-center gap-2">
+            <img src="./assets/beep-logo.png" alt="Beep" style="width: 32px; height: 32px; object-fit: contain;" />
+            <h2 class="modal-title h6 fw-bold mb-0" id="notifyModalLabel">Get Notified on New Jobs</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-2">
+          <p class="small text-secondary mb-3">
+            Just share the details of the job you're looking for, and we'll notify you once a matching job is uploaded!
+          </p>
+
+          <div id="notifySuccess" class="alert alert-success d-none mb-0" role="alert"></div>
+          <div id="notifyError" class="alert alert-danger d-none mb-3" role="alert"></div>
+
+          <form id="notifyForm">
+            <div class="mb-3">
+              <label for="alertRole" class="form-label small fw-medium">Job Role / Keywords</label>
+              <input
+                type="text"
+                class="form-control"
+                id="alertRole"
+                placeholder="e.g. Frontend Developer, Data Analyst"
+                required
+              />
+            </div>
+            <div class="mb-3">
+              <label for="alertCity" class="form-label small fw-medium">Preferred City</label>
+              <input
+                type="text"
+                class="form-control"
+                id="alertCity"
+                placeholder="e.g. Bengaluru, Pune, Remote"
+              />
+            </div>
+            <div class="mb-3">
+              <label for="alertEmail" class="form-label small fw-medium">Email Address</label>
+              <input
+                type="email"
+                class="form-control"
+                id="alertEmail"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-outline-secondary btn-material" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-beep btn-material">
+                <span class="material-symbols-rounded me-1">notifications</span>Notify Me
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CITY_ALIASES = {
+      bangalore: "Bengaluru",
+      gurgaon: "Gurugram",
+      delhi: "New Delhi",
+      "navi mumbai": "Mumbai",
+    };
+
+    const PAGE_SIZE = 12;
+    let fresherJobs = [];
+    let filteredJobs = [];
+    let currentPage = 1;
+
+    function normalizeCity(city) {
+      const clean = (city || "").trim();
+      const lower = clean.toLowerCase();
+      if (CITY_ALIASES[lower]) return CITY_ALIASES[lower];
+      return clean.replace(/\w\S*/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
+    }
+
+    function minYears(experience) {
+      const e = (experience || "").toLowerCase();
+      if (e.includes("fresher") || e.includes("intern")) return 0;
+      const nums = e.match(/\d+/g);
+      return nums ? Math.min(...nums.map(Number)) : null;
+    }
+
+    function isFresher(job) {
+      const y = minYears(job.experience);
+      return y !== null && y <= 1;
+    }
+
+    function dedupe(jobs) {
+      const seen = new Set();
+      const out = [];
+      for (const j of jobs) {
+        const key = [
+          (j.company || "").trim().toLowerCase(),
+          (j.title || "").trim().toLowerCase(),
+          normalizeCity(j.city).toLowerCase(),
+        ].join("|");
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(j);
+        }
+      }
+      return out;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function populateCities(jobs) {
+      const select = document.getElementById("cityFilter");
+      const cities = [...new Set(jobs.map((j) => j.city))].sort((a, b) => a.localeCompare(b));
+      for (const city of cities) {
+        const opt = document.createElement("option");
+        opt.value = city;
+        opt.textContent = city;
+        select.appendChild(opt);
+      }
+    }
+
+    function renderJobs(jobs) {
+      const grid = document.getElementById("jobsGrid");
+      const statusBox = document.getElementById("statusBox");
+      const countBadge = document.getElementById("countBadge");
+      const paginationBar = document.getElementById("paginationBar");
+
+      countBadge.textContent = `${jobs.length} job${jobs.length === 1 ? "" : "s"}`;
+
+      if (jobs.length === 0) {
+        grid.innerHTML = "";
+        paginationBar.classList.add("d-none");
+        paginationBar.classList.remove("d-flex");
+        statusBox.classList.remove("d-none");
+        statusBox.innerHTML = `
+          <span class="material-symbols-rounded text-secondary" style="font-size:40px;">search_off</span>
+          <p class="mt-2 mb-0 text-secondary">No matching fresher jobs found. Try clearing your filters.</p>
+        `;
+        return;
+      }
+
+      const totalPages = Math.ceil(jobs.length / PAGE_SIZE);
+      if (currentPage > totalPages) currentPage = totalPages;
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = jobs.slice(startIdx, startIdx + PAGE_SIZE);
+
+      statusBox.classList.add("d-none");
+      grid.innerHTML = pageItems
+        .map(
+          (job) => `
+          <div class="col-12 col-md-6 col-lg-4">
+            <article class="job-card h-100 p-3 p-md-4 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <span class="chip chip-primary">
+                    <span class="material-symbols-rounded">school</span>
+                    ${escapeHtml(job.experience)}
+                  </span>
+                  <small class="text-secondary text-nowrap">
+                    <span class="material-symbols-rounded me-1">calendar_today</span>
+                    ${escapeHtml(job.posted_on)}
+                  </small>
+                </div>
+
+                <h2 class="h6 fw-bold mb-1">${escapeHtml(job.title)}</h2>
+                <p class="text-secondary small mb-3">
+                  <span class="material-symbols-rounded me-1">apartment</span>
+                  ${escapeHtml(job.company)}
+                </p>
+              </div>
+
+              <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                <span class="chip">
+                  <span class="material-symbols-rounded">location_on</span>
+                  ${escapeHtml(job.city)}
+                </span>
+                <a
+                  href="${escapeHtml(job.url)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-sm btn-beep btn-material"
+                >
+                  Apply <span class="material-symbols-rounded ms-1">open_in_new</span>
+                </a>
+              </div>
+            </article>
+          </div>
+        `
+        )
+        .join("");
+
+      renderPagination(jobs.length, startIdx + 1, startIdx + pageItems.length, totalPages);
+    }
+
+    function getPageNumbers(current, total) {
+      if (total <= 7) {
+        return Array.from({ length: total }, (_, i) => i + 1);
+      }
+      const pages = [1];
+      if (current > 3) pages.push("...");
+      const start = Math.max(2, current - 1);
+      const end = Math.min(total - 1, current + 1);
+      for (let i = start; i <= end; i++) pages.push(i);
+      if (current < total - 2) pages.push("...");
+      pages.push(total);
+      return pages;
+    }
+
+    function renderPagination(totalItems, fromItem, toItem, totalPages) {
+      const paginationBar = document.getElementById("paginationBar");
+      const pageInfo = document.getElementById("pageInfo");
+      const paginationList = document.getElementById("paginationList");
+
+      paginationBar.classList.remove("d-none");
+      paginationBar.classList.add("d-flex");
+      pageInfo.textContent = `Showing ${fromItem}–${toItem} of ${totalItems} jobs`;
+
+      const items = [];
+      items.push(`
+        <li class="page-item ${currentPage === 1 ? "disabled" : ""}">
+          <button class="page-link" type="button" data-page="${currentPage - 1}" aria-label="Previous">
+            &laquo; Prev
+          </button>
+        </li>
+      `);
+
+      for (const p of getPageNumbers(currentPage, totalPages)) {
+        if (p === "...") {
+          items.push(`<li class="page-item disabled"><span class="page-link">…</span></li>`);
+        } else {
+          items.push(`
+            <li class="page-item ${p === currentPage ? "active" : ""}">
+              <button class="page-link" type="button" data-page="${p}">${p}</button>
+            </li>
+          `);
+        }
+      }
+
+      items.push(`
+        <li class="page-item ${currentPage === totalPages ? "disabled" : ""}">
+          <button class="page-link" type="button" data-page="${currentPage + 1}" aria-label="Next">
+            Next &raquo;
+          </button>
+        </li>
+      `);
+
+      paginationList.innerHTML = items.join("");
+    }
+
+    function applyFilters() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const city = document.getElementById("cityFilter").value;
+
+      currentPage = 1;
+      filteredJobs = fresherJobs.filter((job) => {
+        const matchesCity = !city || job.city === city;
+        const matchesQuery =
+          !q ||
+          job.title.toLowerCase().includes(q) ||
+          job.company.toLowerCase().includes(q);
+        return matchesCity && matchesQuery;
+      });
+
+      renderJobs(filteredJobs);
+    }
+
+    async function init() {
+      const statusBox = document.getElementById("statusBox");
+      try {
+        const res = await fetch("./data/jobs.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const raw = await res.json();
+
+        fresherJobs = dedupe(raw)
+          .filter(isFresher)
+          .map((j) => ({ ...j, city: normalizeCity(j.city) }))
+          .sort((a, b) => (b.posted_on || "").localeCompare(a.posted_on || ""));
+
+        filteredJobs = fresherJobs;
+        populateCities(fresherJobs);
+        renderJobs(filteredJobs);
+      } catch (err) {
+        document.getElementById("countBadge").textContent = "Error";
+        statusBox.classList.remove("d-none");
+        statusBox.innerHTML = `
+          <div class="alert alert-warning d-inline-block text-start">
+            <strong>Could not load <code>data/jobs.json</code>.</strong><br />
+            Run a local server from <code>job-feed-starter/</code>:
+            <code>python -m http.server 8000</code> and open <code>http://localhost:8000</code>.
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById("paginationList").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-page]");
+      if (!btn) return;
+      const nextPage = Number(btn.dataset.page);
+      const totalPages = Math.ceil(filteredJobs.length / PAGE_SIZE);
+      if (nextPage >= 1 && nextPage <= totalPages && nextPage !== currentPage) {
+        currentPage = nextPage;
+        renderJobs(filteredJobs);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", applyFilters);
+    document.getElementById("cityFilter").addEventListener("change", applyFilters);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("cityFilter").value = "";
+      applyFilters();
+    });
+
+    document.getElementById("notifyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const role = document.getElementById("alertRole").value.trim();
+      const city = document.getElementById("alertCity").value.trim();
+      const email = document.getElementById("alertEmail").value.trim();
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const errorBox = document.getElementById("notifyError");
+      const successBox = document.getElementById("notifySuccess");
+
+      errorBox.classList.add("d-none");
+      submitBtn.disabled = true;
+
+      try {
+        const apiBase = window.location.port === "9000" ? "" : "http://127.0.0.1:9000";
+        const res = await fetch(`${apiBase}/requests`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ role, city, email }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        successBox.textContent = `Got it! We'll notify ${email} as soon as a "${role}" job in ${city || "any city"} is uploaded.`;
+        successBox.classList.remove("d-none");
+        document.getElementById("notifyForm").classList.add("d-none");
+      } catch (err) {
+        errorBox.textContent = "Could not save your request. Make sure the FastAPI server is running on port 9000.";
+        errorBox.classList.remove("d-none");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("notifyModal").addEventListener("hidden.bs.modal", () => {
+      document.getElementById("notifyForm").reset();
+      document.getElementById("notifyForm").classList.remove("d-none");
+      document.getElementById("notifySuccess").classList.add("d-none");
+      document.getElementById("notifyError").classList.add("d-none");
+    });
+
+    init();
+  </script>
+  <!-- Bootstrap 5 JS Bundle (for Modal) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
