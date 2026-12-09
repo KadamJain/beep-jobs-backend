@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from jobfeed.feed import load, search
+import json
 
 app = FastAPI()
 app.add_middleware(
@@ -33,6 +34,11 @@ def root():
 @app.get("/jobs")
 def get_jobs(city: Optional[str] = None, q: Optional[str] = None):
     return search(JOBS, city=city, role_contains=q, fresher_only=True)
+
+@app.get('/requests', status_code= 200)
+def get_job_requests():
+    with open("requests.json") as f:
+        return json.load(f)
 
 
 @app.post("/requests", status_code=201)
